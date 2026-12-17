@@ -682,7 +682,7 @@ public class PackageUtils {
      * {@code
      * <manifest
      *     <queries>
-     *         <package android:name="com.t3rmux" />
+     *         <package android:name="com.termux" />
      *    </queries>
      *
      *    <application
