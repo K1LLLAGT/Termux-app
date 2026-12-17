@@ -28,6 +28,8 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: termux/termux-packages
+          # Keep the nano version and checksum below in sync with this revision.
+          ref: 8ba6bcb5876aa28b7ad81c9150fac9bb10f0cc7c
           path: termux-packages
 
       - name: Set package name
@@ -39,7 +41,21 @@ jobs:
       - name: Build bootstrap packages
         working-directory: termux-packages
         run: |
-          ./scripts/run-docker.sh ./scripts/build-bootstraps.sh --architectures ${ARCH}
+          ./scripts/run-docker.sh bash -c '
+            set -euo pipefail
+            cache="$HOME/.termux-build/nano/cache"
+            archive="$cache/nano-9.3.tar.xz"
+            mkdir -p "$cache"
+            if curl --fail --location --retry 2 --connect-timeout 15 --max-time 120 \
+                --output "$archive.tmp" https://ftp.gnu.org/gnu/nano/nano-9.3.tar.xz; then
+              echo "a9affc52c9596ee0682bcdd4ceb3c0b235eb221d83d733dfd9b0dff45897cb0d  $archive.tmp" | sha256sum --check
+              mv "$archive.tmp" "$archive"
+            else
+              rm -f "$archive.tmp"
+              echo "::warning::GNU nano mirror unavailable; using the upstream package source"
+            fi
+            exec ./scripts/build-bootstraps.sh --architectures "$1"
+          ' _ "$ARCH"
           ls -l bootstrap-*.zip
 
       - name: Upload bootstrap zip
