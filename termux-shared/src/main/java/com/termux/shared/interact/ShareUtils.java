@@ -12,6 +12,7 @@ import android.os.Build;
 import android.os.Environment;
 
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.annotation.Nullable;
 
 import com.termux.shared.R;
 import com.termux.shared.data.DataUtils;
@@ -22,8 +23,6 @@ import com.termux.shared.errors.Error;
 import com.termux.shared.android.PermissionUtils;
 
 import java.nio.charset.Charset;
-
-import javax.annotation.Nullable;
 
 public class ShareUtils {
 
